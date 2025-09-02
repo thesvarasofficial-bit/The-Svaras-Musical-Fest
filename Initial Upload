@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Svaras Musical Fest – Seat Booking</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+  .stage {
+    width: 90%; margin: 20px auto; padding: 10px;
+    background-color: #555; color: white; font-weight: bold;
+    border-radius: 5px;
+  }
+  .row { margin: 8px 0; display: flex; justify-content: center; }
+  .block { display: flex; margin: 0 20px; }
+  .aisle { width: 40px; } /* Space between left & right blocks */
+  .seat {
+    width: 35px; height: 35px; margin: 3px;
+    background-color: green; color: white; line-height: 35px;
+    cursor: pointer; border-radius: 5px; user-select: none;
+  }
+  .seat.booked { background-color: red; cursor: not-allowed; }
+  .seat.selected { background-color: blue; }
+  #total { font-size: 18px; margin: 20px 0; }
+  #submit { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>The Svaras Musical Fest – Baripada</h1>
+<p>Select your seats (₹99 per seat)</p>
+
+<div class="stage">STAGE</div>
+
+<div id="seating"></div>
+
+<div id="total">Total: ₹0</div>
+<button id="submit">Submit Selection</button>
+
+<script>
+const rows = 'ABCDEFGHIJKLMNOPQ'.split(''); // 17 rows
+const seatsPerBlock = 12;
+const pricePerSeat = 99;
+
+// Example booked seats (update manually)
+const bookedSeats = ['A1L','A5R','B3L','C7R','D12L','F6R'];
+
+let selectedSeats = [];
+
+const seatingDiv = document.getElementById('seating');
+
+rows.forEach(row => {
+  const rowDiv = document.createElement('div');
+  rowDiv.className = 'row';
+
+  // Left Block
+  const leftBlock = document.createElement('div');
+  leftBlock.className = 'block';
+  for(let i=1;i<=seatsPerBlock;i++){
+    const seatId = row+'L'+i;
+    const seat = document.createElement('div');
+    seat.className = 'seat';
+    seat.innerText = i;
+    seat.dataset.seatId = seatId;
+    if(bookedSeats.includes(seatId)){
+      seat.classList.add('booked');
+    }
+    seat.addEventListener('click', () => toggleSeat(seat, seatId));
+    leftBlock.appendChild(seat);
+  }
+
+  // Aisle Space
+  const aisle = document.createElement('div');
+  aisle.className = 'aisle';
+
+  // Right Block
+  const rightBlock = document.createElement('div');
+  rightBlock.className = 'block';
+  for(let i=1;i<=seatsPerBlock;i++){
+    const seatId = row+'R'+i;
+    const seat = document.createElement('div');
+    seat.className = 'seat';
+    seat.innerText = i;
+    seat.dataset.seatId = seatId;
+    if(bookedSeats.includes(seatId)){
+      seat.classList.add('booked');
+    }
+    seat.addEventListener('click', () => toggleSeat(seat, seatId));
+    rightBlock.appendChild(seat);
+  }
+
+  rowDiv.appendChild(leftBlock);
+  rowDiv.appendChild(aisle);
+  rowDiv.appendChild(rightBlock);
+  seatingDiv.appendChild(rowDiv);
+});
+
+function toggleSeat(seat, seatId){
+  if(seat.classList.contains('booked')) return;
+  if(seat.classList.contains('selected')){
+    seat.classList.remove('selected');
+    selectedSeats = selectedSeats.filter(s => s !== seatId);
+  } else {
+    seat.classList.add('selected');
+    selectedSeats.push(seatId);
+  }
+  document.getElementById('total').innerText = 'Total: ₹' + (selectedSeats.length * pricePerSeat);
+}
+
+document.getElementById('submit').addEventListener('click', () => {
+  if(selectedSeats.length === 0){
+    alert('Please select at least one seat!');
+  } else {
+    alert('You selected seats: ' + selectedSeats.join(', ') + '\nTotal: ₹' + (selectedSeats.length * pricePerSeat));
+    // Add payment or submission logic here
+  }
+});
+</script>
+
+</body>
+</html>
